@@ -322,6 +322,7 @@ The tags are the integer persistent data entries that Skysong-Special-Items writ
 ## Custom events
 
 - `ProfileUpdateEvent(player, uuid, profile)`: fired by `/profile switch`.
+- `ProfileDeleteEvent(player, character)`: fired by `/profile delete`, after the profile's data is deleted.
 - `SkillUpdateEvent(player, uuid, skill[, profile])`: fired by `/skills addxp|setxp`. Without a profile, it uses the active one.
 
 Both are plain synchronous Bukkit events and can be listened to by other plugins.

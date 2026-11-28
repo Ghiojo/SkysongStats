@@ -678,7 +678,7 @@ Stat, skill, level, proficiency and tier names and colours live in their own fil
 - A player's first join creates the profile **Default**, with every stat, skill, proficiency, the character sheet and character downtime at their starting values, and global downtime at `global-start`. Everything is saved to the database right away.
 - `/profile create <name>` makes another profile the same way (name up to 20 characters, unique per player).
 - `/profile switch <name>` changes the active profile. Stats, skills, proficiencies, the character sheet, item counts and LuckPerms nodes all follow the active profile. Other plugins get a `ProfileUpdateEvent`.
-- `/profile delete <name>` deletes a profile that isn't the active one, with all its data.
+- `/profile delete <name>` deletes a profile that isn't the active one, with all its data. Other plugins get a `ProfileDeleteEvent`.
 - `/profile view` shows the active profile.
 - On join, if the active profile hasn't finished /setup, the player gets `profile.setup-reminder`.
 
@@ -960,6 +960,7 @@ Other plugins can listen to these Bukkit events, all in `org.skysongdev.skysongs
 | `ProficiencyTierChangeEvent` | A tier changed: training tier-up, /setup, `tier set` (up **or down**), the API. | `getChange()`: `TierChange(character, proficiency, before, after, tierUp)`; `getCause()` (`TRAINING` for `/proficiency points add`) |
 | `ProficiencyFocusChangeEvent` | The focus changed: new focus, points added/removed/set, cleared at the top tier. | `getCharacter()`, `getBefore()`, `getAfter()` (empty = no focus), `getCause()` |
 | `ProfileUpdateEvent` | A player's active profile changed (`/profile switch`). | `getPlayer()`, `getPrevious()` (empty when they had none), `getCharacter()` |
+| `ProfileDeleteEvent` | A player deleted one of their profiles (`/profile delete`), after its data is gone (API 1.6.0). Never the active profile. | `getPlayer()`, `getCharacter()` (the deleted one) |
 | `SkysongStatsReloadEvent` | `/ssreload` finished and the new files are in use (also when some files had mistakes and kept their old content). | nothing: look things up again |
 | `InjuryAwardEvent` | An injury was given (again): `/injury award`, the API. | `getCharacter()`, `getInjury()`, `isNew()`, `getMessage()`: the award message already filled in (empty when the injury has none); `getCause()` |
 | `InjuryRemoveEvent` | An injury was taken away. | `getCharacter()`, `getInjuryId()`, `getCause()` |
