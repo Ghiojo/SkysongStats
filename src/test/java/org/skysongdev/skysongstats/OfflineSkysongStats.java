@@ -3,6 +3,8 @@ package org.skysongdev.skysongstats;
 import org.bukkit.plugin.InvalidDescriptionException;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.mockbukkit.mockbukkit.MockBukkit;
+import org.skysongdev.skysongstats.service.downtime.DowntimeRepository;
+import org.skysongdev.skysongstats.service.downtime.InMemoryDowntimeRepository;
 import org.skysongdev.skysongstats.storage.AfflictionRepository;
 import org.skysongdev.skysongstats.storage.CharacterStorage;
 import org.skysongdev.skysongstats.storage.DatabaseSettings;
@@ -48,6 +50,11 @@ public class OfflineSkysongStats extends SkysongStats {
         } catch (InvalidDescriptionException e) {
             throw new IllegalStateException("plugin.yml is broken", e);
         }
+    }
+
+    @Override
+    protected DowntimeRepository openDowntimeRepository() {
+        return new InMemoryDowntimeRepository();
     }
 
     @Override

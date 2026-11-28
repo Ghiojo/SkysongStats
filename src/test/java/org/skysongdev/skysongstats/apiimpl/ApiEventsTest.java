@@ -23,6 +23,7 @@ import org.skysongdev.skysongstats.api.TierChange;
 import org.skysongdev.skysongstats.api.event.ChangeCause;
 import org.skysongdev.skysongstats.api.event.ProficiencyFocusChangeEvent;
 import org.skysongdev.skysongstats.api.event.ProficiencyTierChangeEvent;
+import org.skysongdev.skysongstats.api.event.ProfileDeleteEvent;
 import org.skysongdev.skysongstats.api.event.ProfileUpdateEvent;
 import org.skysongdev.skysongstats.api.event.SkillChangeEvent;
 import org.skysongdev.skysongstats.api.event.StatChangeEvent;
@@ -170,5 +171,18 @@ class ApiEventsTest {
         assertEquals(after, event.getCharacter());
         assertEquals(Optional.empty(), new ProfileUpdateEvent(player, null, after).getPrevious());
         assertThrows(NullPointerException.class, () -> new ProfileUpdateEvent(player, before, null));
+    }
+
+    @Test
+    void theProfileDeleteEventCarriesTheDeletedCharacter() {
+        PlayerMock player = MockBukkit.getMock().addPlayer("Bob");
+        CharacterId deleted = new CharacterId(player.getUniqueId(), "Mage");
+
+        ProfileDeleteEvent event = new ProfileDeleteEvent(player, deleted);
+
+        assertSame(player, event.getPlayer());
+        assertEquals(deleted, event.getCharacter());
+        assertThrows(NullPointerException.class, () -> new ProfileDeleteEvent(player, null));
+        assertThrows(NullPointerException.class, () -> new ProfileDeleteEvent(null, deleted));
     }
 }

@@ -119,6 +119,7 @@ import org.skysongdev.skysongstats.messages.MessagesFile;
 import org.skysongdev.skysongstats.messages.PluginTexts;
 import org.skysongdev.skysongstats.placeholders.PlaceholderApiPlaceholders;
 import org.skysongdev.skysongstats.placeholders.StatsExpansion;
+import org.skysongdev.skysongstats.service.downtime.DowntimeRepository;
 import org.skysongdev.skysongstats.service.downtime.DowntimeService;
 import org.skysongdev.skysongstats.service.downtime.DowntimeSettings;
 import org.skysongdev.skysongstats.service.downtime.DowntimeStorageException;
@@ -419,9 +420,14 @@ public class SkysongStats extends JavaPlugin {
         }
     }
 
+    // Where downtime is saved: the database. Tests keep it in memory instead.
+    protected DowntimeRepository openDowntimeRepository(){
+        return new SqlDowntimeRepository(() -> database.getConnection());
+    }
+
     public void InitializeDowntime(){
         downtimeService = new DowntimeService(
-                new SqlDowntimeRepository(() -> database.getConnection()),
+                openDowntimeRepository(),
                 DowntimeSettings.fromConfig(getConfig().getConfigurationSection("downtime")),
                 change -> Bukkit.getPluginManager().callEvent(
                         new DowntimeChangeEvent(ApiTypes.downtimeChange(change), changeCauses.current())));

@@ -1,6 +1,7 @@
 package org.skysongdev.skysongstats.commands.profile;
 
 import net.md_5.bungee.api.ChatColor;
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -8,6 +9,8 @@ import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.skysongdev.skysongstats.api.CharacterId;
+import org.skysongdev.skysongstats.api.event.ProfileDeleteEvent;
 import org.skysongdev.skysongstats.SkysongStats;
 import org.skysongdev.skysongstats.storage.ProfileKey;
 
@@ -48,6 +51,8 @@ public class DeleteProfile implements TabExecutor {
         getPlugin().getAncestryService().deleteCharacter(new ProfileKey(player.getUniqueId(), targetProfile));
 
         getPlugin().getUtils().getProfileManager().findAllProfiles(player.getUniqueId().toString()).remove(strings[0]);
+
+        Bukkit.getPluginManager().callEvent(new ProfileDeleteEvent(player, new CharacterId(player.getUniqueId(), targetProfile)));
 
         getPlugin().getMessages().send(player, "profile.delete.deleted", Map.of("profile", strings[0]));
         return true;

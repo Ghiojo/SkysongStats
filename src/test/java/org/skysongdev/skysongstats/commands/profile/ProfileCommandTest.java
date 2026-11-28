@@ -3,7 +3,9 @@ package org.skysongdev.skysongstats.commands.profile;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.command.Command;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,7 +15,12 @@ import org.mockbukkit.mockbukkit.command.ConsoleCommandSenderMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongstats.OfflineSkysongStats;
 import org.skysongdev.skysongstats.SkysongStats;
+import org.skysongdev.skysongstats.api.CharacterId;
+import org.skysongdev.skysongstats.api.event.ProfileDeleteEvent;
+import org.skysongdev.skysongstats.Utils.CharacterManager;
 import org.skysongdev.skysongstats.Utils.ProfileManager;
+import org.skysongdev.skysongstats.database.CharacterProfile;
+import org.skysongdev.skysongstats.database.SetupProfile;
 import org.skysongdev.skysongstats.storage.ProfileKey;
 import org.skysongdev.skysongstats.database.ProfileIndex;
 
@@ -27,11 +34,12 @@ class ProfileCommandTest {
     private ProfileCommand profile;
     private Command command;
     private PlayerMock alice;
+    private SkysongStats plugin;
 
     @BeforeEach
     void setUp() {
         ServerMock server = MockBukkit.mock();
-        SkysongStats plugin = OfflineSkysongStats.load();
+        plugin = OfflineSkysongStats.load();
         HandlerList.unregisterAll(plugin);
         profile = new ProfileCommand();
         command = plugin.getCommand("profile");
@@ -71,6 +79,41 @@ class ProfileCommandTest {
     @Test
     void switchToAMissingProfile() {
         assertEquals("[SkysongStats] You have no profile with that name!", run("switch", "Rogue"));
+    }
+
+    public static final class Deleted implements Listener {
+        final List<ProfileDeleteEvent> events = new ArrayList<>();
+
+        @EventHandler
+        public void onDelete(ProfileDeleteEvent event) {
+            events.add(event);
+        }
+    }
+
+    private Deleted listenForDeletes() {
+        Deleted deleted = new Deleted();
+        MockBukkit.getMock().getPluginManager().registerEvents(deleted, plugin);
+        return deleted;
+    }
+
+    @Test
+    void deletingAProfileTellsOtherPlugins() {
+        Deleted deleted = listenForDeletes();
+        String uuid = alice.getUniqueId().toString();
+        ProfileManager.setupProfiles = new ArrayList<>(List.of(new SetupProfile(uuid, "Mage", true)));
+        CharacterManager.characterProfiles = new ArrayList<>(List.of(new CharacterProfile(uuid, "Mage")));
+        run("delete", "Mage");
+        assertEquals(1, deleted.events.size());
+        assertEquals(alice, deleted.events.get(0).getPlayer());
+        assertEquals(new CharacterId(alice.getUniqueId(), "Mage"), deleted.events.get(0).getCharacter());
+    }
+
+    @Test
+    void aRefusedDeleteTellsNoOne() {
+        Deleted deleted = listenForDeletes();
+        run("delete", "Default");
+        run("delete", "Rogue");
+        assertEquals(List.of(), deleted.events);
     }
 
     @Test
