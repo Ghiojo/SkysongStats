@@ -492,7 +492,7 @@ setup:
     # Confirming with a choice not finished. {choice}
     incomplete: "{prefix}<red>Finish {choice} first."
 
-# Stat commands: /stats, and the command names in stats.yml (/heal, /damage...).
+# Stat commands: /stats, and the command names in stats.yml (/heal, /hurt...).
 # A stat action's messages are stats.<stat id>.<action> (set, add, reduce or
 # damage) when they exist here, otherwise stats.default.<action>. ".player" goes
 # to the player whose stat changed, ".sender" to whoever ran the command when that

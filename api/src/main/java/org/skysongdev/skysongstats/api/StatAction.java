@@ -10,7 +10,7 @@ public enum StatAction {
     REDUCE,
     /**
      * Takes off a bar, letting its shield (temp HP for HP) absorb the amount first, like
-     * {@code /damage}. Only for bars with a {@code shield}.
+     * {@code /hurt}. Only for bars with a {@code shield}.
      */
     DAMAGE
 }

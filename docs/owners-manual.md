@@ -89,7 +89,7 @@ Paper downloads HikariCP (the database connection pool) by itself on the first s
 - After a successful reload:
   - New stats, skills and proficiencies are saved for every character at their starting value.
   - Bars that are now above their max are brought down to it (unless they have `can-exceed-max: true`).
-  - Stat command names (`/heal`, `/damage`...) and the generated permissions are swapped for the new file's.
+  - Stat command names (`/heal`, `/hurt`...) and the generated permissions are swapped for the new file's.
   - Everyone online gets their skill level and proficiency tier nodes recalculated for the new files.
 - Things removed from a file are **not deleted from the database**: their saved values stay, unused. If you add them back, the old values come back too.
 - `proficiencies.yml` is checked against the skills now loaded. If `skills.yml` failed to reload, proficiencies are checked against the old skills.
@@ -224,10 +224,12 @@ After any action the total is kept within `min` and, for bars without `can-excee
     commands:
       add: [heal, addhp]
       reduce: [reducehp, rhp]
-      damage: [damage, dhp]
+      damage: [hurt, takedamage]
 ```
 
 Each name becomes a real command: `/heal <amount> [player]` runs `/stats add hp <amount> [player]`. These names are registered when the plugin starts and swapped on `/ssreload`, so you never need to edit `plugin.yml` for them.
+
+The default file names HP damage `/hurt` and `/takedamage`, which leaves `/damage` free for other plugins' damage rolls. A server that already has a `stats.yml` keeps its own names: to switch, change `damage: [damage, dhp]` to `damage: [hurt, takedamage]` under `hp` and run `/ssreload`.
 
 - A name can't be one of the plugin's own commands (`stats`, `sstats`, `statsreload`, `ssreload`, `skills`, `setup`, `modifier`, `profile`, `char`, `schar`, `downtime`, `dt`, `proficiency`) or be used by two stats.
 - If another plugin already owns the name, the console warns you, and the command only works as `/skysongstats:<name>`.
@@ -278,7 +280,7 @@ A stat with a `scale:` block is a height, kept in **centimetres** (stats are who
 |---|---|---|
 | `str`, `dex`, `con`, `foc` | value | Baseline 0, −3 to +4 in /setup. |
 | `spd` | value | Baseline 6, −3 to +4 in /setup. |
-| `hp` | bar | Max `60 + {con} * 10`, starts full, shield `temphp`. `/heal`, `/addhp`, `/reducehp`, `/rhp`, `/damage`, `/dhp`. |
+| `hp` | bar | Max `60 + {con} * 10`, starts full, shield `temphp`. `/heal`, `/addhp`, `/reducehp`, `/rhp`, `/hurt`, `/takedamage`. |
 | `temphp` | value | Min 0. `/temphp`. |
 | `ac` | value | Min 0. `/ac`. |
 | `potion` | bar | Max `9 + {con}`, starts at 0, can exceed max. `/potionsickness`. Everyone may use it (`permission-default: true`). |
@@ -713,7 +715,7 @@ Nothing is applied until the last screen is confirmed. **Closing any screen** ca
 |---|---|---|
 | `/stats` or `/stats view [player]` (also `/sstats`) | `skysongstats.stats`; others: `skysongstats.stats.view.other` (everyone by default) | Shows the stat sheet. |
 | `/stats set\|add\|reduce\|damage <stat> <amount> [player]` | `skysongstats.stat.<stat>.<action>`, or `....other` on someone else | Runs a stat action. `<stat>` is the id or an alias. |
-| `/<name> <amount> [player]` | Same as the action it runs | Every name in a stat's `commands:` (`/heal`, `/damage`, `/temphp`, `/ac`, `/potionsickness`...). |
+| `/<name> <amount> [player]` | Same as the action it runs | Every name in a stat's `commands:` (`/heal`, `/hurt`, `/temphp`, `/ac`, `/potionsickness`...). |
 | `/height <height> [player]` | `skysongstats.stat.height.set` (everyone); others: `....set.other` (op) | Sets the character's height in metres or feet and inches; changes the player's size. See [`scale:`](#scale-height-and-the-players-size). |
 | `/modifier add <stat\|max_<bar>> <amount> [player]` | `skysongstats.modifier`; others: `skysongstats.modifier.add.other` | Adds a modifier. |
 | `/modifier del <number> [player]` | `skysongstats.modifier`; others: `skysongstats.modifier.del.other` | Removes the modifier with that number in `view`. |

@@ -138,7 +138,7 @@ stats:
     commands:
       add: [heal, addhp]
       reduce: [reducehp, rhp]
-      damage: [damage, dhp]
+      damage: [hurt, takedamage]
   temphp:
     name: "Temp HP"
     short-name: "THP"
