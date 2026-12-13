@@ -78,14 +78,14 @@ class StatSwitchoverTest {
 
     @Test
     void theCommandNamesInStatsYmlAreRegistered() {
-        for (String label : List.of("heal", "addhp", "damage", "dhp", "reducehp", "rhp", "temphp", "ac", "potionsickness")) {
+        for (String label : List.of("heal", "addhp", "hurt", "takedamage", "reducehp", "rhp", "temphp", "ac", "potionsickness")) {
             assertInstanceOf(StatAliasCommand.class, server.getCommandMap().getCommand(label), label);
         }
     }
 
     @Test
     void healAndDamageChangeHp() {
-        alice.performCommand("damage 15");
+        alice.performCommand("hurt 15");
         assertEquals(45, value("hp"));
         alice.performCommand("heal 5");
         assertEquals(50, value("hp"));

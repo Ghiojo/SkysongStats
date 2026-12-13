@@ -145,7 +145,7 @@ class DefaultStatsFileTest {
         Map<String, String> expected = Map.of(
                 "heal", "hp add", "addhp", "hp add",
                 "reducehp", "hp reduce", "rhp", "hp reduce",
-                "damage", "hp damage", "dhp", "hp damage",
+                "hurt", "hp damage", "takedamage", "hp damage",
                 "temphp", "temphp set", "ac", "ac set", "potionsickness", "potion set",
                 "height", "height set");
         assertEquals(expected.size(), config.stats().commands().size());

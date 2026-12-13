@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class StatCommandRegistryTest {
     private static final Set<String> TODAYS_COMMANDS = Set.of(
-            "heal", "addhp", "reducehp", "rhp", "damage", "dhp", "temphp", "ac", "potionsickness", "height");
+            "heal", "addhp", "reducehp", "rhp", "hurt", "takedamage", "temphp", "ac", "potionsickness", "height");
 
     private StatCommandFixture fixture;
     private StatCommandRegistry registry;

@@ -342,7 +342,7 @@ public class SkysongStats extends JavaPlugin {
         getCommand("stats").setExecutor(statsCommand);
         getCommand("sstats").setExecutor(statsCommand);
         getCommand("modifier").setExecutor(new StatModifierCommand(statService, targets, texts, onlinePlayers));
-        // The per-stat names from stats.yml (/heal, /damage, /temphp...).
+        // The per-stat names from stats.yml (/heal, /hurt, /temphp...).
         statCommands = new StatCommandRegistry(getServer().getCommandMap(), getName().toLowerCase(Locale.ROOT),
                 label -> new StatAliasCommand(label, statService, runner, texts, onlinePlayers));
         statPermissions = new StatPermissionRegistry(getServer().getPluginManager());
